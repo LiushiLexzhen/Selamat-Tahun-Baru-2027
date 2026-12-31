@@ -1320,19 +1320,12 @@
       }
 
       function buildShareMessage() {
-        const to = state.recipient.trim() ? `Untuk: *${state.recipient.trim()}*
-
-` : '';
-        const wish = getCurrentWishText();
-        const from = state.sender.trim() ? `
-— _${state.sender.trim()}_` : '';
         const appUrl = getAppUrl();
-        return `✨🎆 *SELAMAT TAHUN BARU 2027* 🎆✨
+        const to = state.recipient.trim() ? `Untuk *${state.recipient.trim()}* — ` : '';
+        const from = state.sender.trim() ? ` (${state.sender.trim()})` : '';
+        return `${appUrl}
 
-${to}"${wish}"${from}
-
-🔗 Buka animasi kembang api & hitung mundur di sini:
-${appUrl}`;
+✨ Selamat Tahun Baru 2027! ${to}Buka animasi kembang api & hitung mundurnya di link atas.${from}`;
       }
 
       btnShareWA.addEventListener('click', () => {
