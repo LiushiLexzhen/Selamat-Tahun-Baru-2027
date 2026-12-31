@@ -717,14 +717,6 @@
           <span>💬</span>
           <span>Bagikan ke WhatsApp</span>
         </button>
-        <button id="btnDownloadCard" class="btn-primary btn-gold" type="button">
-          <span>📸</span>
-          <span>Simpan Kartu PNG</span>
-        </button>
-        <button id="btnCopyText" class="btn-primary btn-glass" type="button">
-          <span>📋</span>
-          <span>Salin Ucapan</span>
-        </button>
         <button id="btnNativeShare" class="btn-primary btn-glass" type="button">
           <span>🔗</span>
           <span>Bagikan Lainnya</span>
@@ -855,8 +847,6 @@
       const btnEdit = document.getElementById('btnEdit');
 
       const btnShareWA = document.getElementById('btnShareWA');
-      const btnDownloadCard = document.getElementById('btnDownloadCard');
-      const btnCopyText = document.getElementById('btnCopyText');
       const btnNativeShare = document.getElementById('btnNativeShare');
 
       const editModal = document.getElementById('editModal');
@@ -1323,30 +1313,32 @@
       window.addEventListener('resize', resizeCanvas);
 
       // =========================================================
-      // 7. SHARING & PNG CARD GENERATOR
+      // 7. SHARING (LINK APLIKASI)
       // =========================================================
+      function getAppUrl() {
+        return window.location.href;
+      }
+
       function buildShareMessage() {
-        const to = state.recipient.trim() ? `Untuk: *${state.recipient.trim()}*\n\n` : '';
+        const to = state.recipient.trim() ? `Untuk: *${state.recipient.trim()}*
+
+` : '';
         const wish = getCurrentWishText();
-        const from = state.sender.trim() ? `\n\n— _${state.sender.trim()}_` : '';
-        return `✨🎆 *SELAMAT TAHUN BARU 2027* 🎆✨\n\n${to}"${wish}"${from}\n\n🥂 Mari sambut tahun 2027 dengan penuh harapan dan kebahagiaan!`;
+        const from = state.sender.trim() ? `
+— _${state.sender.trim()}_` : '';
+        const appUrl = getAppUrl();
+        return `✨🎆 *SELAMAT TAHUN BARU 2027* 🎆✨
+
+${to}"${wish}"${from}
+
+🔗 Buka animasi kembang api & hitung mundur di sini:
+${appUrl}`;
       }
 
       btnShareWA.addEventListener('click', () => {
         const text = encodeURIComponent(buildShareMessage());
         const url = `https://wa.me/?text=${text}`;
         window.open(url, '_blank', 'noopener,noreferrer');
-      });
-
-      btnCopyText.addEventListener('click', () => {
-        const msg = buildShareMessage();
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(msg)
-            .then(() => showToast('Ucapan berhasil disalin! Siap ditempel di WA / medsos 📋'))
-            .catch(() => fallbackCopy(msg));
-        } else {
-          fallbackCopy(msg);
-        }
       });
 
       function fallbackCopy(text) {
@@ -1359,159 +1351,33 @@
         ta.select();
         try {
           document.execCommand('copy');
-          showToast('Ucapan berhasil disalin! 📋');
+          showToast('Link & ucapan berhasil disalin! 🔗');
         } catch (e) {
-          showToast('Gagal menyalin otomatis, silakan blok teks.');
+          showToast('Gagal menyalin otomatis, silakan salin link dari browser.');
         }
         document.body.removeChild(ta);
       }
 
       btnNativeShare.addEventListener('click', () => {
-        const msg = buildShareMessage();
+        const appUrl = getAppUrl();
+        const wish = getCurrentWishText();
+        const to = state.recipient.trim() ? `Untuk ${state.recipient.trim()}: ` : '';
+        const shareText = `✨🎆 Selamat Tahun Baru 2027! ${to}"${wish}"`;
         if (navigator.share) {
           navigator.share({
             title: 'Selamat Tahun Baru 2027 ✨',
-            text: msg
+            text: shareText,
+            url: appUrl
           }).catch(() => {});
         } else {
-          fallbackCopy(msg);
-        }
-      });
-
-      // Generate high-res portrait card (1080x1350) ideal for WA Status / IG Feed
-      btnDownloadCard.addEventListener('click', () => {
-        const off = document.createElement('canvas');
-        off.width = 1080;
-        off.height = 1350;
-        const c = off.getContext('2d');
-
-        // Background gradient
-        const bg = c.createLinearGradient(0, 0, 0, off.height);
-        bg.addColorStop(0, '#040614');
-        bg.addColorStop(0.55, '#0b1233');
-        bg.addColorStop(1, '#1c1646');
-        c.fillStyle = bg;
-        c.fillRect(0, 0, off.width, off.height);
-
-        // Stars
-        for (let i = 0; i < 120; i++) {
-          c.fillStyle = `rgba(255, 250, 230, ${0.25 + Math.random() * 0.65})`;
-          c.beginPath();
-          c.arc(Math.random() * off.width, Math.random() * 980, 1 + Math.random() * 2.2, 0, Math.PI * 2);
-          c.fill();
-        }
-
-        // Stylized Fireworks on Card
-        function drawCardBurst(cx, cy, radius, colors) {
-          const glow = c.createRadialGradient(cx, cy, 4, cx, cy, radius * 1.15);
-          glow.addColorStop(0, 'rgba(255, 224, 150, 0.25)');
-          glow.addColorStop(1, 'rgba(255, 224, 150, 0)');
-          c.fillStyle = glow;
-          c.beginPath();
-          c.arc(cx, cy, radius * 1.15, 0, Math.PI * 2);
-          c.fill();
-
-          const rays = 36;
-          for (let i = 0; i < rays; i++) {
-            const ang = (Math.PI * 2 * i) / rays;
-            const r = radius * (0.55 + Math.random() * 0.45);
-            c.strokeStyle = colors[i % colors.length];
-            c.lineWidth = 3.2;
-            c.lineCap = 'round';
-            c.beginPath();
-            c.moveTo(cx + Math.cos(ang) * 14, cy + Math.sin(ang) * 14);
-            c.lineTo(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r);
-            c.stroke();
-
-            c.fillStyle = '#fff';
-            c.beginPath();
-            c.arc(cx + Math.cos(ang) * r, cy + Math.sin(ang) * r, 3, 0, Math.PI * 2);
-            c.fill();
-          }
-        }
-
-        drawCardBurst(240, 250, 140, ['#ffd97d', '#fff6d6', '#f59e0b']);
-        drawCardBurst(840, 290, 165, ['#ff7eb3', '#ffe4e6', '#ffd97d']);
-        drawCardBurst(540, 175, 110, ['#67e8f9', '#e0f2fe', '#fff6d6']);
-
-        // Subtle gold border frame
-        c.strokeStyle = 'rgba(255, 217, 125, 0.35)';
-        c.lineWidth = 3;
-        c.strokeRect(48, 48, off.width - 96, off.height - 96);
-
-        // Recipient
-        let yCursor = 460;
-        c.textAlign = 'center';
-        if (state.recipient.trim()) {
-          c.fillStyle = '#ffd97d';
-          c.font = '600 34px Inter, sans-serif';
-          c.fillText(`Untuk: ${state.recipient.trim()}`, off.width / 2, yCursor);
-          yCursor += 90;
-        } else {
-          yCursor += 40;
-        }
-
-        // Subtitle
-        c.fillStyle = '#ffd97d';
-        c.font = '600 30px Inter, sans-serif';
-        c.fillText('SELAMAT TAHUN BARU', off.width / 2, yCursor);
-        yCursor += 165;
-
-        // Year 2027
-        const grad = c.createLinearGradient(280, yCursor - 130, 800, yCursor);
-        grad.addColorStop(0, '#fffbe8');
-        grad.addColorStop(0.5, '#ffd97d');
-        grad.addColorStop(1, '#f59e0b');
-        c.fillStyle = grad;
-        c.font = '900 185px Cinzel, Georgia, serif';
-        c.fillText('2027', off.width / 2, yCursor);
-        yCursor += 90;
-
-        // Divider line
-        c.strokeStyle = 'rgba(255, 217, 125, 0.5)';
-        c.lineWidth = 2;
-        c.beginPath();
-        c.moveTo(390, yCursor);
-        c.lineTo(690, yCursor);
-        c.stroke();
-        yCursor += 80;
-
-        // Wrapped Wish Text
-        c.fillStyle = '#f8fafc';
-        c.font = '400 36px Inter, sans-serif';
-        const wish = `“${getCurrentWishText()}”`;
-        const words = wish.split(' ');
-        let line = '';
-        const maxWidth = 820;
-        const lineHeight = 56;
-        for (let i = 0; i < words.length; i++) {
-          const testLine = line + words[i] + ' ';
-          if (c.measureText(testLine).width > maxWidth && i > 0) {
-            c.fillText(line.trim(), off.width / 2, yCursor);
-            line = words[i] + ' ';
-            yCursor += lineHeight;
+          const msg = buildShareMessage();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msg)
+              .then(() => showToast('Link & ucapan berhasil disalin! 🔗'))
+              .catch(() => fallbackCopy(msg));
           } else {
-            line = testLine;
+            fallbackCopy(msg);
           }
-        }
-        c.fillText(line.trim(), off.width / 2, yCursor);
-
-        // Sender
-        c.fillStyle = '#ffd97d';
-        c.font = '600 34px Inter, sans-serif';
-        c.fillText(state.sender.trim() ? `— ${state.sender.trim()}` : '— Dengan doa terbaik', off.width / 2, 1210);
-
-        // Download
-        try {
-          const link = document.createElement('a');
-          link.download = 'Selamat-Tahun-Baru-2027.png';
-          link.href = off.toDataURL('image/png');
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          showToast('Kartu PNG berhasil disimpan! Siap untuk WA Status 📸');
-        } catch (e) {
-          showToast('Tidak dapat mengunduh gambar di browser ini.');
         }
       });
 
