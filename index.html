@@ -209,6 +209,55 @@
       transform: translateY(0);
     }
 
+    .hero-photo-wrap {
+      position: relative;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+      animation: fadeInUp 0.45s ease;
+    }
+
+    .hero-photo-wrap.visible {
+      display: inline-flex;
+    }
+
+    .hero-photo {
+      width: clamp(96px, 24vw, 138px);
+      height: clamp(96px, 24vw, 138px);
+      object-fit: cover;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 217, 125, 0.85);
+      box-shadow:
+        0 0 28px rgba(255, 217, 125, 0.38),
+        0 10px 26px rgba(0, 0, 0, 0.45);
+      background: rgba(12, 18, 42, 0.7);
+    }
+
+    .hero-photo-remove {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.9);
+      color: #fff;
+      font-size: 0.95rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease, background 0.18s ease;
+    }
+
+    .hero-photo-remove:hover {
+      background: #ef4444;
+      transform: scale(1.08);
+    }
+
     .subtitle-top {
       font-family: 'Inter', sans-serif;
       font-size: clamp(0.8rem, 2.2vw, 0.96rem);
@@ -658,6 +707,11 @@
           <span>🎆</span>
           <span id="simLabel">Simulasi 00:00</span>
         </button>
+        <input id="inputPhoto" type="file" accept="image/*" style="display:none" />
+        <button id="btnUploadPhoto" class="icon-btn" type="button" title="Unggah foto untuk ditampilkan di atas Selamat Tahun Baru">
+          <span>📷</span>
+          <span>Upload Foto</span>
+        </button>
         <button id="btnEdit" class="icon-btn" type="button" title="Ubah nama & ucapan harapan">
           <span>✏️</span>
           <span>Ubah Ucapan</span>
@@ -670,6 +724,11 @@
       <div id="recipientTag" class="recipient-tag">
         <span>✨ Untuk:</span>
         <strong id="recipientDisplay"></strong>
+      </div>
+
+      <div id="heroPhotoWrap" class="hero-photo-wrap interactive">
+        <img id="heroPhoto" class="hero-photo" src="" alt="Foto ucapan Tahun Baru 2027" />
+        <button id="btnRemovePhoto" class="hero-photo-remove" type="button" title="Hapus foto" aria-label="Hapus foto">&times;</button>
       </div>
 
       <p class="subtitle-top">Selamat Tahun Baru</p>
@@ -845,6 +904,11 @@
       const btnSimulate = document.getElementById('btnSimulate');
       const simLabel = document.getElementById('simLabel');
       const btnEdit = document.getElementById('btnEdit');
+      const inputPhoto = document.getElementById('inputPhoto');
+      const btnUploadPhoto = document.getElementById('btnUploadPhoto');
+      const heroPhotoWrap = document.getElementById('heroPhotoWrap');
+      const heroPhoto = document.getElementById('heroPhoto');
+      const btnRemovePhoto = document.getElementById('btnRemovePhoto');
 
       const btnShareWA = document.getElementById('btnShareWA');
       const btnNativeShare = document.getElementById('btnNativeShare');
@@ -1427,6 +1491,56 @@
         updateWishUI(true);
         closeModal();
         showToast('Ucapan harapan berhasil diperbarui ✨');
+      });
+
+      // =========================================================
+      // 8B. UPLOAD FOTO DI ATAS "SELAMAT TAHUN BARU"
+      // =========================================================
+      function applyHeroPhoto(dataUrl) {
+        if (dataUrl) {
+          heroPhoto.src = dataUrl;
+          heroPhotoWrap.classList.add('visible');
+        } else {
+          heroPhoto.removeAttribute('src');
+          heroPhotoWrap.classList.remove('visible');
+        }
+      }
+
+      try {
+        const savedPhoto = localStorage.getItem('ny2027_photo');
+        if (savedPhoto) applyHeroPhoto(savedPhoto);
+      } catch (e) {}
+
+      btnUploadPhoto.addEventListener('click', () => {
+        inputPhoto.click();
+      });
+
+      inputPhoto.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('Pilih file gambar (JPG/PNG/WebP).');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = reader.result;
+          applyHeroPhoto(result);
+          try {
+            localStorage.setItem('ny2027_photo', result);
+          } catch (err) {}
+          showToast('Foto berhasil ditampilkan di atas ucapan 📷✨');
+        };
+        reader.readAsDataURL(file);
+        inputPhoto.value = '';
+      });
+
+      btnRemovePhoto.addEventListener('click', () => {
+        applyHeroPhoto('');
+        try {
+          localStorage.removeItem('ny2027_photo');
+        } catch (err) {}
+        showToast('Foto dihapus');
       });
 
       // =========================================================
